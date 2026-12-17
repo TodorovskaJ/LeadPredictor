@@ -13,7 +13,21 @@
     <div class="dashboard">
       <aside class="sidebar" aria-label="Campaign settings">
         <a class="brand" href="#" aria-label="LeadPredictor home">
-          <span class="brand-mark" aria-hidden="true">LP</span>
+          <svg class="brand-mark" viewBox="0 0 42 42" aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="brand-gradient" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#398fe9"></stop>
+                <stop offset="1" stop-color="#164b9c"></stop>
+              </linearGradient>
+            </defs>
+            <rect x="1" y="1" width="40" height="40" rx="12" fill="url(#brand-gradient)"></rect>
+            <path d="M9 29h5l5-7 5 3 9-11" fill="none" stroke="#eaf5ff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+            <path d="M27 14h6v6" fill="none" stroke="#eaf5ff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+            <circle cx="14" cy="29" r="2" fill="#72d8ff"></circle>
+            <circle cx="19" cy="22" r="2" fill="#72d8ff"></circle>
+            <circle cx="24" cy="25" r="2" fill="#72d8ff"></circle>
+            <circle cx="33" cy="14" r="2" fill="#72d8ff"></circle>
+          </svg>
           <span class="brand-name">LeadPredictor</span>
         </a>
 
@@ -22,12 +36,45 @@
             <legend>Preferences</legend>
             <div class="field">
               <label for="language-select">Language</label>
-              <select id="language-select" name="language">
-                <option value="en" selected>English</option>
-                <option value="es">Español</option>
-                <option value="fr">Français</option>
-                <option value="de">Deutsch</option>
-              </select>
+              <div class="language-select-wrap">
+                <span class="language-flags" aria-hidden="true">
+                  <svg class="language-flag language-flag--en" viewBox="0 0 60 40">
+                    <defs>
+                      <clipPath id="flag-uk-clip"><rect width="60" height="40" rx="3"></rect></clipPath>
+                    </defs>
+                    <g clip-path="url(#flag-uk-clip)">
+                      <rect width="60" height="40" fill="#174078"></rect>
+                      <path d="M0 0 60 40M60 0 0 40" stroke="#fff" stroke-width="10"></path>
+                      <path d="M0 0 60 40M60 0 0 40" stroke="#c8102e" stroke-width="4"></path>
+                      <path d="M30 0v40M0 20h60" stroke="#fff" stroke-width="16"></path>
+                      <path d="M30 0v40M0 20h60" stroke="#c8102e" stroke-width="8"></path>
+                    </g>
+                  </svg>
+                  <svg class="language-flag language-flag--es" viewBox="0 0 60 40">
+                    <rect width="60" height="10" fill="#aa151b"></rect>
+                    <rect y="10" width="60" height="20" fill="#f1bf00"></rect>
+                    <rect y="30" width="60" height="10" fill="#aa151b"></rect>
+                    <path d="M19 14h5v12h-5z" fill="#aa151b"></path>
+                    <path d="M18 14h7v3h-7zM18 24h7v2h-7z" fill="#f1bf00"></path>
+                  </svg>
+                  <svg class="language-flag language-flag--fr" viewBox="0 0 60 40">
+                    <rect width="20" height="40" fill="#002395"></rect>
+                    <rect x="20" width="20" height="40" fill="#fff"></rect>
+                    <rect x="40" width="20" height="40" fill="#ed2939"></rect>
+                  </svg>
+                  <svg class="language-flag language-flag--de" viewBox="0 0 60 40">
+                    <rect width="60" height="13.34" fill="#111"></rect>
+                    <rect y="13.33" width="60" height="13.34" fill="#d00"></rect>
+                    <rect y="26.66" width="60" height="13.34" fill="#ffce00"></rect>
+                  </svg>
+                </span>
+                <select class="language-select" id="language-select" name="language">
+                  <option value="en" selected>English</option>
+                  <option value="es">Español</option>
+                  <option value="fr">Français</option>
+                  <option value="de">Deutsch</option>
+                </select>
+              </div>
             </div>
             <div class="field">
               <label for="currency-select">Currency</label>
@@ -107,35 +154,29 @@
           <section class="chart-section" aria-labelledby="chart-heading">
             <div class="section-heading">
               <div>
-                <p class="eyebrow">CONVERSION</p>
-                <h2 id="chart-heading">Lead funnel</h2>
+                <p class="eyebrow">MONTHLY OVERVIEW</p>
+                <h2 id="chart-heading">People by month</h2>
               </div>
-              <p class="section-note">Horizontal conversion overview</p>
+              <p class="section-note">People on X · months on Y</p>
             </div>
 
-            <figure class="funnel-chart">
-              <div class="chart-row">
-                <div class="chart-label">
-                  <span>Prospects</span>
-                  <output id="prospects-chart-result" for="total-revenue average-order-value">—</output>
+            <figure class="monthly-chart">
+              <div class="chart-plot">
+                <span class="axis-y-label" aria-hidden="true">Months</span>
+                <div class="month-rows" aria-hidden="true">
+                  <div class="month-row"><span class="month-name">Jan</span><span class="month-track"></span></div>
+                  <div class="month-row"><span class="month-name">Feb</span><span class="month-track"></span></div>
+                  <div class="month-row"><span class="month-name">Mar</span><span class="month-track"></span></div>
+                  <div class="month-row"><span class="month-name">Apr</span><span class="month-track"></span></div>
+                  <div class="month-row"><span class="month-name">May</span><span class="month-track"></span></div>
+                  <div class="month-row"><span class="month-name">Jun</span><span class="month-track"></span></div>
                 </div>
-                <progress id="prospects-chart" max="100" value="0" aria-label="Prospects"></progress>
-              </div>
-              <div class="chart-row">
-                <div class="chart-label">
-                  <span>Leads</span>
-                  <output id="leads-chart-result" for="total-revenue average-order-value">—</output>
+                <div class="chart-ticks" aria-hidden="true">
+                  <span>0</span><span>50</span><span>100</span><span>150</span><span>200</span>
                 </div>
-                <progress id="leads-chart" max="100" value="0" aria-label="Leads"></progress>
+                <span class="axis-x-label" aria-hidden="true">People</span>
               </div>
-              <div class="chart-row">
-                <div class="chart-label">
-                  <span>Customers</span>
-                  <output id="customers-chart-result" for="total-revenue average-order-value">—</output>
-                </div>
-                <progress id="customers-chart" max="100" value="0" aria-label="Customers"></progress>
-              </div>
-              <figcaption>Funnel volumes are displayed as horizontal bars.</figcaption>
+              <figcaption id="chart-description">Monthly chart area. Campaign data will populate the bars.</figcaption>
             </figure>
           </section>
 
