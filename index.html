@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#111827">
+    <meta name="description" content="LeadPredictor campaign performance dashboard">
+    <title>LeadPredictor Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <div class="dashboard">
+      <aside class="sidebar" aria-label="Campaign settings">
+        <a class="brand" href="#" aria-label="LeadPredictor home">
+          <span class="brand-mark" aria-hidden="true">LP</span>
+          <span class="brand-name">LeadPredictor</span>
+        </a>
+
+        <form class="settings-form">
+          <fieldset class="settings-group">
+            <legend>Preferences</legend>
+            <div class="field">
+              <label for="language-select">Language</label>
+              <select id="language-select" name="language">
+                <option value="en" selected>English</option>
+                <option value="es">Español</option>
+                <option value="fr">Français</option>
+                <option value="de">Deutsch</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="currency-select">Currency</label>
+              <select id="currency-select" name="currency">
+                <option value="USD" selected>USD ($)</option>
+                <option value="EUR">EUR (€)</option>
+                <option value="GBP">GBP (£)</option>
+              </select>
+            </div>
+          </fieldset>
+
+          <fieldset class="settings-group">
+            <legend>Campaign details</legend>
+            <div class="field">
+              <label for="campaign-start">Campaign start</label>
+              <input id="campaign-start" name="campaignStart" type="date">
+            </div>
+            <div class="field">
+              <label for="campaign-end">Campaign end</label>
+              <input id="campaign-end" name="campaignEnd" type="date">
+            </div>
+            <div class="field">
+              <label for="total-revenue">Total revenue</label>
+              <input id="total-revenue" name="totalRevenue" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00">
+            </div>
+            <div class="field">
+              <label for="average-order-value">Average order value</label>
+              <input id="average-order-value" name="averageOrderValue" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00">
+            </div>
+          </fieldset>
+        </form>
+
+        <footer class="sidebar-footer">
+          <p>Campaign performance at a glance.</p>
+        </footer>
+      </aside>
+
+      <main class="main-content">
+        <header class="page-header">
+          <div>
+            <p class="eyebrow">OVERVIEW</p>
+            <h1>Campaign dashboard</h1>
+            <p class="page-subtitle">Track your funnel performance and response rates.</p>
+          </div>
+          <p class="report-period" id="report-period">Select campaign dates</p>
+        </header>
+
+        <section class="dashboard-content" aria-label="Campaign performance">
+          <section class="funnel-section" aria-labelledby="funnel-heading">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">YOUR FUNNEL</p>
+                <h2 id="funnel-heading">Performance</h2>
+              </div>
+              <p class="section-note">Campaign results</p>
+            </div>
+
+            <div class="stats-grid">
+              <article class="stat-card">
+                <p class="stat-label">Prospects</p>
+                <output class="stat-value" id="prospects-result" for="total-revenue average-order-value">—</output>
+                <p class="stat-caption">Potential customers reached</p>
+              </article>
+              <article class="stat-card">
+                <p class="stat-label">Leads</p>
+                <output class="stat-value" id="leads-result" for="total-revenue average-order-value">—</output>
+                <p class="stat-caption">Prospects who engaged</p>
+              </article>
+              <article class="stat-card">
+                <p class="stat-label">Customers</p>
+                <output class="stat-value" id="customers-result" for="total-revenue average-order-value">—</output>
+                <p class="stat-caption">Converted leads</p>
+              </article>
+            </div>
+          </section>
+
+          <section class="chart-section" aria-labelledby="chart-heading">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">CONVERSION</p>
+                <h2 id="chart-heading">Lead funnel</h2>
+              </div>
+              <p class="section-note">Horizontal conversion overview</p>
+            </div>
+
+            <figure class="funnel-chart">
+              <div class="chart-row">
+                <div class="chart-label">
+                  <span>Prospects</span>
+                  <output id="prospects-chart-result" for="total-revenue average-order-value">—</output>
+                </div>
+                <progress id="prospects-chart" max="100" value="0" aria-label="Prospects"></progress>
+              </div>
+              <div class="chart-row">
+                <div class="chart-label">
+                  <span>Leads</span>
+                  <output id="leads-chart-result" for="total-revenue average-order-value">—</output>
+                </div>
+                <progress id="leads-chart" max="100" value="0" aria-label="Leads"></progress>
+              </div>
+              <div class="chart-row">
+                <div class="chart-label">
+                  <span>Customers</span>
+                  <output id="customers-chart-result" for="total-revenue average-order-value">—</output>
+                </div>
+                <progress id="customers-chart" max="100" value="0" aria-label="Customers"></progress>
+              </div>
+              <figcaption>Funnel volumes are displayed as horizontal bars.</figcaption>
+            </figure>
+          </section>
+
+          <section class="response-section" aria-labelledby="response-heading">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">ENGAGEMENT</p>
+                <h2 id="response-heading">Response rates</h2>
+              </div>
+            </div>
+            <div class="response-controls">
+              <div class="field slider-field">
+                <label for="lead-response-rate">Lead response rate</label>
+                <div class="slider-control">
+                  <input id="lead-response-rate" name="leadResponseRate" type="range" min="0" max="100" value="50">
+                  <output id="lead-response-result" for="lead-response-rate">50%</output>
+                </div>
+              </div>
+              <div class="field slider-field">
+                <label for="prospect-response-rate">Prospect response rate</label>
+                <div class="slider-control">
+                  <input id="prospect-response-rate" name="prospectResponseRate" type="range" min="0" max="100" value="50">
+                  <output id="prospect-response-result" for="prospect-response-rate">50%</output>
+                </div>
+              </div>
+            </div>
+          </section>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>
