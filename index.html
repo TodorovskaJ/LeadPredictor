@@ -107,37 +107,14 @@
           </fieldset>
         </form>
 
-        <footer class="sidebar-footer">
-          <p>Campaign metrics at a glance.</p>
-        </footer>
       </aside>
 
       <main class="main-content">
         <header class="page-header">
-          <p class="report-period" id="report-period">Select campaign dates</p>
+          <p class="report-period" id="report-period" hidden></p>
         </header>
 
         <section class="dashboard-content" aria-label="Lead campaign metrics">
-          <section class="funnel-section" aria-label="Campaign funnel statistics">
-            <div class="stats-grid">
-              <article class="stat-card">
-                <p class="stat-label">Prospects</p>
-                <output class="stat-value" id="prospects-result" for="total-revenue average-order-value">—</output>
-                <p class="stat-caption">Potential customers reached</p>
-              </article>
-              <article class="stat-card">
-                <p class="stat-label">Leads</p>
-                <output class="stat-value" id="leads-result" for="total-revenue average-order-value">—</output>
-                <p class="stat-caption">Prospects who engaged</p>
-              </article>
-              <article class="stat-card">
-                <p class="stat-label">Customers</p>
-                <output class="stat-value" id="customers-result" for="total-revenue average-order-value">—</output>
-                <p class="stat-caption">Converted leads</p>
-              </article>
-            </div>
-          </section>
-
           <section class="chart-section" aria-label="Monthly people chart">
             <figure class="monthly-chart">
               <div class="chart-scroll">
@@ -161,6 +138,64 @@
             </figure>
           </section>
 
+          <section class="funnel-section" aria-label="Campaign funnel statistics">
+            <div class="stats-grid">
+              <article class="stat-card">
+                <p class="stat-label">
+                  <span class="stat-icon stat-icon--prospects" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L8.6 3.9A2 2 0 0 0 6.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z"></path>
+                      <path d="M2 10h20"></path>
+                    </svg>
+                  </span>
+                  <span>Prospects</span>
+                  <output class="stat-percentage" id="prospects-percentage" for="prospects-result">—</output>
+                </p>
+                <output class="stat-value" id="prospects-result" for="total-revenue average-order-value">—</output>
+                <div class="stat-progress stat-progress--prospects" id="prospects-progress" role="progressbar" aria-label="Prospects percentage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                  <span class="stat-progress-fill"></span>
+                </div>
+              </article>
+              <article class="stat-card">
+                <p class="stat-label">
+                  <span class="stat-icon stat-icon--leads" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M15 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"></path>
+                      <circle cx="9" cy="7" r="4"></circle>
+                      <path d="M19 8v6"></path>
+                      <path d="M22 11h-6"></path>
+                    </svg>
+                  </span>
+                  <span>Leads</span>
+                  <output class="stat-percentage" id="leads-percentage" for="leads-result prospects-result">—</output>
+                </p>
+                <output class="stat-value" id="leads-result" for="total-revenue average-order-value">—</output>
+                <div class="stat-progress stat-progress--leads" id="leads-progress" role="progressbar" aria-label="Leads percentage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                  <span class="stat-progress-fill"></span>
+                </div>
+              </article>
+              <article class="stat-card">
+                <p class="stat-label">
+                  <span class="stat-icon stat-icon--customers" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M8 21h8"></path>
+                      <path d="M12 17v4"></path>
+                      <path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"></path>
+                      <path d="M5 4H3v2a5 5 0 0 0 5 5"></path>
+                      <path d="M19 4h2v2a5 5 0 0 1-5 5"></path>
+                    </svg>
+                  </span>
+                  <span>Customers</span>
+                  <output class="stat-percentage" id="customers-percentage" for="customers-result prospects-result">—</output>
+                </p>
+                <output class="stat-value" id="customers-result" for="total-revenue average-order-value">—</output>
+                <div class="stat-progress stat-progress--customers" id="customers-progress" role="progressbar" aria-label="Customers percentage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                  <span class="stat-progress-fill"></span>
+                </div>
+              </article>
+            </div>
+          </section>
+
           <section class="response-section" aria-labelledby="response-heading">
             <div class="section-heading">
               <div>
@@ -172,15 +207,15 @@
               <div class="field slider-field">
                 <label for="lead-response-rate">Lead response rate</label>
                 <div class="slider-control">
-                  <input id="lead-response-rate" name="leadResponseRate" type="range" min="0" max="100" value="50">
-                  <output id="lead-response-result" for="lead-response-rate">50%</output>
+                  <input id="lead-response-rate" name="leadResponseRate" type="range" min="0" max="100" step="0.01" value="50">
+                  <output id="lead-response-result" for="lead-response-rate">50.00%</output>
                 </div>
               </div>
               <div class="field slider-field">
                 <label for="prospect-response-rate">Prospect response rate</label>
                 <div class="slider-control">
-                  <input id="prospect-response-rate" name="prospectResponseRate" type="range" min="0" max="100" value="50">
-                  <output id="prospect-response-result" for="prospect-response-rate">50%</output>
+                  <input id="prospect-response-rate" name="prospectResponseRate" type="range" min="0" max="100" step="0.01" value="50">
+                  <output id="prospect-response-result" for="prospect-response-rate">50.00%</output>
                 </div>
               </div>
             </div>

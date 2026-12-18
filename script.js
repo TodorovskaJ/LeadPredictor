@@ -21,6 +21,15 @@
   const customersOutput = getElement("customers-result");
   const leadsOutput = getElement("leads-result");
   const prospectsOutput = getElement("prospects-result");
+  const customersPercentage = getElement("customers-percentage");
+  const leadsPercentage = getElement("leads-percentage");
+  const prospectsPercentage = getElement("prospects-percentage");
+  const customersProgress = getElement("customers-progress");
+  const leadsProgress = getElement("leads-progress");
+  const prospectsProgress = getElement("prospects-progress");
+  const customersProgressFill = customersProgress.querySelector(".stat-progress-fill");
+  const leadsProgressFill = leadsProgress.querySelector(".stat-progress-fill");
+  const prospectsProgressFill = prospectsProgress.querySelector(".stat-progress-fill");
   const leadRateOutput = getElement("lead-response-result");
   const prospectRateOutput = getElement("prospect-response-result");
   const reportPeriod = getElement("report-period");
@@ -31,13 +40,30 @@
   const revenueLabel = document.querySelector('label[for="total-revenue"]');
   const orderValueLabel = document.querySelector('label[for="average-order-value"]');
 
-  if (!form || !monthRows || !chartTicks || !chartPlot || !revenueLabel || !orderValueLabel) {
+  if (
+    !form ||
+    !monthRows ||
+    !chartTicks ||
+    !chartPlot ||
+    !revenueLabel ||
+    !orderValueLabel ||
+    !customersProgressFill ||
+    !leadsProgressFill ||
+    !prospectsProgressFill
+  ) {
     throw new Error("LeadPredictor dashboard markup is incomplete.");
   }
 
   const currencySymbols = { USD: "$", EUR: "€", GBP: "£" };
   const countFormatter = new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 });
-  const percentFormatter = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 });
+  const percentFormatter = new Intl.NumberFormat(undefined, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+  const statPercentFormatter = new Intl.NumberFormat(undefined, {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1
+  });
   const monthTooltip = document.createElement("div");
   monthTooltip.className = "monthly-chart-tooltip";
   monthTooltip.setAttribute("role", "tooltip");
@@ -92,6 +118,30 @@
       ? `${percentFormatter.format(value)}%`
       : "—";
     return { value, valid, error };
+  }
+
+  function updateStatPercentages(prospects, leads, customers) {
+    const update = (output, progress, fill, value) => {
+      const ratio = prospects !== null && prospects > 0 && value !== null
+        ? value / prospects * 100
+        : null;
+      const validRatio = ratio !== null && Number.isFinite(ratio) ? ratio : null;
+
+      output.textContent = validRatio === null
+        ? "—"
+        : `${statPercentFormatter.format(validRatio)}%`;
+      progress.setAttribute("aria-valuenow", validRatio === null ? "0" : String(validRatio));
+      if (validRatio === null) {
+        progress.setAttribute("aria-valuetext", "Unavailable");
+      } else {
+        progress.removeAttribute("aria-valuetext");
+      }
+      fill.style.width = `${validRatio === null ? 0 : validRatio}%`;
+    };
+
+    update(prospectsPercentage, prospectsProgress, prospectsProgressFill, prospects);
+    update(leadsPercentage, leadsProgress, leadsProgressFill, leads);
+    update(customersPercentage, customersProgress, customersProgressFill, customers);
   }
 
   function updateCurrencyLabels() {
@@ -438,6 +488,7 @@
     customersOutput.textContent = customers === null ? "—" : countFormatter.format(customers);
     leadsOutput.textContent = leads === null ? "—" : countFormatter.format(leads);
     prospectsOutput.textContent = prospects === null ? "—" : countFormatter.format(prospects);
+    updateStatPercentages(prospects, leads, customers);
 
     const currencyValid = updateCurrencyLabels();
     if (!currencyValid) errors.push("Choose USD, EUR, or GBP.");
@@ -445,7 +496,7 @@
     if (!currencyValid) {
       reportPeriod.textContent = "Choose USD, EUR, or GBP.";
     } else if (!revenue.valid && !orderValue.valid) {
-      reportPeriod.textContent = "Enter total revenue and average order value.";
+      reportPeriod.textContent = "";
     } else if (!revenue.valid) {
       reportPeriod.textContent = revenue.error;
     } else if (!orderValue.valid) {
@@ -457,6 +508,7 @@
     } else {
       reportPeriod.textContent = campaign.rangeLabel;
     }
+    reportPeriod.hidden = reportPeriod.textContent === "";
     reportPeriod.title = errors.join(" ");
 
     renderChart(
