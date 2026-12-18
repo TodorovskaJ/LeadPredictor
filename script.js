@@ -26,17 +26,27 @@
   const reportPeriod = getElement("report-period");
   const monthRows = document.querySelector(".month-rows");
   const chartTicks = document.querySelector(".chart-ticks");
+  const chartPlot = document.querySelector(".chart-plot");
   const chartCaption = getElement("chart-description");
   const revenueLabel = document.querySelector('label[for="total-revenue"]');
   const orderValueLabel = document.querySelector('label[for="average-order-value"]');
 
-  if (!form || !monthRows || !chartTicks || !revenueLabel || !orderValueLabel) {
+  if (!form || !monthRows || !chartTicks || !chartPlot || !revenueLabel || !orderValueLabel) {
     throw new Error("LeadPredictor dashboard markup is incomplete.");
   }
 
   const currencySymbols = { USD: "$", EUR: "€", GBP: "£" };
   const countFormatter = new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 });
   const percentFormatter = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 });
+  const monthTooltip = document.createElement("div");
+  monthTooltip.className = "monthly-chart-tooltip";
+  monthTooltip.setAttribute("role", "tooltip");
+  monthTooltip.hidden = true;
+  const tooltipHeading = document.createElement("strong");
+  const tooltipDetails = document.createElement("div");
+  tooltipDetails.className = "monthly-chart-tooltip-details";
+  monthTooltip.append(tooltipHeading, tooltipDetails);
+  document.body.append(monthTooltip);
   const originalLabels = {
     revenue: revenueLabel.textContent,
     orderValue: orderValueLabel.textContent
@@ -176,45 +186,136 @@
     ).format(date);
   }
 
-  function getAxisScale(maxValue) {
-    if (maxValue <= 0) {
-      return { maximum: 100, step: 25 };
-    }
-
-    const rawStep = maxValue / 4;
-    const magnitude = Math.pow(10, Math.floor(Math.log10(rawStep)));
-    const normalized = rawStep / magnitude;
-    const niceUnit = normalized <= 1 ? 1 : normalized <= 2 ? 2 : normalized <= 5 ? 5 : 10;
-    const step = Math.max(1, niceUnit * magnitude);
-    return { maximum: step * 4, step };
+  function formatTooltipMonth(date) {
+    return new Intl.DateTimeFormat(undefined, {
+      month: "long",
+      year: "numeric"
+    }).format(date);
   }
 
-  function renderChart(months, prospects, rangeError) {
+  function getAxisScale(maxValue) {
+    const rawStep = Math.max(1, maxValue / 6);
+    const magnitude = Math.pow(10, Math.floor(Math.log10(rawStep)));
+    const normalized = rawStep / magnitude;
+    const interval =
+      normalized <= 1 ? 1 :
+      normalized <= 2 ? 2 :
+      normalized <= 2.5 ? 2.5 :
+      normalized <= 5 ? 5 : 10;
+    const step = interval * magnitude;
+
+    return {
+      maximum: Math.max(step, Math.ceil(maxValue / step) * step),
+      step: step
+    };
+  }
+
+  function renderAxisTicks(maximum, step) {
+    const tickCount = maximum / step + 1;
+    const labelWidth = Math.max(34, countFormatter.format(maximum).length * 6 + 12);
+    const minWidth = tickCount <= 8 ? 0 : tickCount * labelWidth + 90;
+    chartPlot.style.setProperty("--chart-min-width", `${minWidth}px`);
+    chartTicks.replaceChildren(...Array.from(
+      { length: tickCount },
+      (_, index) => {
+        const tick = document.createElement("span");
+        tick.textContent = countFormatter.format(index * step);
+        return tick;
+      }
+    ));
+  }
+
+  function distributeTotal(total, monthCount) {
+    if (total === null) {
+      return monthsUnavailable(monthCount);
+    }
+
+    const base = Math.floor(total / monthCount);
+    const remainder = total % monthCount;
+    return Array.from(
+      { length: monthCount },
+      (_, index) => base + (index < remainder ? 1 : 0)
+    );
+  }
+
+  function monthsUnavailable(monthCount) {
+    return Array.from({ length: monthCount }, () => null);
+  }
+
+  function moveTooltip(clientX, clientY) {
+    const gap = 14;
+    const edge = 8;
+    const bounds = monthTooltip.getBoundingClientRect();
+    let left = clientX + gap;
+    let top = clientY + gap;
+
+    if (left + bounds.width > window.innerWidth - edge) {
+      left = clientX - bounds.width - gap;
+    }
+    if (top + bounds.height > window.innerHeight - edge) {
+      top = clientY - bounds.height - gap;
+    }
+
+    monthTooltip.style.left = `${Math.max(edge, left)}px`;
+    monthTooltip.style.top = `${Math.max(edge, top)}px`;
+  }
+
+  function showTooltip(month, values, clientX, clientY) {
+    tooltipHeading.textContent = month;
+    tooltipDetails.replaceChildren();
+
+    [
+      ["Prospects", values.prospects, "prospects"],
+      ["Leads", values.leads, "leads"],
+      ["Customers", values.customers, "customers"]
+    ].forEach(([label, value, category]) => {
+      const line = document.createElement("span");
+      line.className = "monthly-chart-tooltip-line";
+      const swatch = document.createElement("span");
+      swatch.className = `monthly-chart-tooltip-swatch monthly-chart-tooltip-swatch--${category}`;
+      swatch.setAttribute("aria-hidden", "true");
+      const text = document.createElement("span");
+      text.textContent = `${label}: ${value === null ? "Unavailable" : countFormatter.format(value)}`;
+      line.append(swatch, text);
+      tooltipDetails.append(line);
+    });
+
+    monthTooltip.hidden = false;
+    moveTooltip(clientX, clientY);
+  }
+
+  function hideTooltip() {
+    monthTooltip.hidden = true;
+  }
+
+  function renderChart(months, totals, rangeError) {
+    hideTooltip();
     monthRows.replaceChildren();
 
     if (months.length === 0) {
-      chartTicks.replaceChildren(...[0, 50, 100, 150, 200].map((value) => {
-        const tick = document.createElement("span");
-        tick.textContent = String(value);
-        return tick;
-      }));
+      monthRows.style.removeProperty("--month-count");
+      renderAxisTicks(120, 20);
       chartCaption.textContent = rangeError || "Select campaign dates to show the monthly forecast.";
       return;
     }
 
-    const counts = prospects === null
-      ? months.map(() => null)
-      : months.map((_, index) => {
-          const base = Math.floor(prospects / months.length);
-          const remainder = prospects % months.length;
-          return base + (index < remainder ? 1 : 0);
-        });
-    const maxCount = Math.max(0, ...counts.filter(Number.isFinite));
+    monthRows.style.setProperty("--month-count", months.length);
+    const monthlyTotals = {
+      prospects: distributeTotal(totals.prospects, months.length),
+      leads: distributeTotal(totals.leads, months.length),
+      customers: distributeTotal(totals.customers, months.length)
+    };
+    const stackedTotals = months.map((_, index) =>
+      ["prospects", "leads", "customers"].reduce(
+        (sum, category) => sum + (monthlyTotals[category][index] || 0),
+        0
+      )
+    );
+    const maxCount = Math.max(0, ...stackedTotals);
     const scale = getAxisScale(maxCount);
     const includeYear = months[0].getFullYear() !== months[months.length - 1].getFullYear();
 
     months.forEach((month, index) => {
-      const count = counts[index];
       const row = document.createElement("div");
       row.className = "month-row";
       row.setAttribute("role", "listitem");
@@ -226,40 +327,57 @@
       const track = document.createElement("span");
       track.className = "month-track";
       track.setAttribute("role", "img");
+      const values = {
+        prospects: monthlyTotals.prospects[index],
+        leads: monthlyTotals.leads[index],
+        customers: monthlyTotals.customers[index]
+      };
       track.setAttribute(
         "aria-label",
-        count === null
-          ? `${monthName.textContent}: forecast unavailable`
-          : `${monthName.textContent}: ${countFormatter.format(count)} estimated prospects`
+        `${formatTooltipMonth(month)} — Prospects: ${values.prospects === null ? "unavailable" : countFormatter.format(values.prospects)}; Leads: ${values.leads === null ? "unavailable" : countFormatter.format(values.leads)}; Customers: ${values.customers === null ? "unavailable" : countFormatter.format(values.customers)}`
       );
 
-      if (count !== null && count > 0) {
-        const bar = document.createElement("span");
-        bar.className = "month-bar";
-        bar.setAttribute("aria-hidden", "true");
-        bar.style.display = "block";
-        bar.style.width = `${Math.min(100, (count / scale.maximum) * 100)}%`;
-        bar.style.height = "100%";
-        bar.style.borderRadius = "0 5px 5px 0";
-        bar.style.background = "linear-gradient(90deg, #2879de, #55adff)";
-        bar.style.boxShadow = "0 0 12px rgba(76, 157, 255, 0.24)";
-        bar.style.transition = "width 250ms ease";
-        track.append(bar);
-      }
+      ["prospects", "leads", "customers"].forEach((category) => {
+        const segment = document.createElement("span");
+        segment.className = `month-segment month-segment--${category}`;
+        segment.setAttribute("aria-hidden", "true");
+        segment.style.width = values[category] === null
+          ? "0%"
+          : `${(values[category] / scale.maximum) * 100}%`;
+        track.append(segment);
+      });
+
+      track.addEventListener("pointerenter", (event) => {
+        showTooltip(formatTooltipMonth(month), values, event.clientX, event.clientY);
+      });
+      track.addEventListener("pointermove", (event) => {
+        if (!monthTooltip.hidden) {
+          moveTooltip(event.clientX, event.clientY);
+        }
+      });
+      track.addEventListener("pointerleave", hideTooltip);
+      track.addEventListener("focus", () => {
+        const bounds = track.getBoundingClientRect();
+        showTooltip(
+          formatTooltipMonth(month),
+          values,
+          bounds.left + Math.min(bounds.width / 2, 160),
+          bounds.top + bounds.height / 2
+        );
+      });
+      track.addEventListener("blur", hideTooltip);
+      track.tabIndex = 0;
 
       row.append(monthName, track);
       monthRows.append(row);
     });
 
-    chartTicks.replaceChildren(...Array.from({ length: 5 }, (_, index) => {
-      const tick = document.createElement("span");
-      tick.textContent = countFormatter.format(scale.step * index);
-      return tick;
-    }));
+    renderAxisTicks(scale.maximum, scale.step);
 
-    chartCaption.textContent = prospects === null
-      ? "Enter valid revenue and response rates to calculate the monthly forecast."
-      : `Estimated prospects evenly distributed across ${months.length} campaign month${months.length === 1 ? "" : "s"}.`;
+    const hasMissingTotals = Object.values(totals).some((value) => value === null);
+    chartCaption.textContent = hasMissingTotals
+      ? "Estimated counts split available campaign totals evenly across months; remainders go to the earliest months. Some totals are unavailable until inputs are valid."
+      : `Estimated counts split campaign totals evenly across ${months.length} month${months.length === 1 ? "" : "s"}; remainders go to the earliest months.`;
   }
 
   function recalculate() {
@@ -341,7 +459,11 @@
     }
     reportPeriod.title = errors.join(" ");
 
-    renderChart(campaign.months, prospects, campaign.error);
+    renderChart(
+      campaign.months,
+      { prospects, leads, customers },
+      campaign.error
+    );
   }
 
   function refresh() {
