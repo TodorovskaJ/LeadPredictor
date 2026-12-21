@@ -91,16 +91,7 @@ git push -u origin revert/short-description
 
 This repository's history includes a Clear All calculator change (`440a890`), which was later reverted by `a2d5d54` and merged through [pull request #7](https://github.com/TodorovskaJ/LeadPredictor/pull/7). That feature is not present in the current application.
 
-## Netlify deployment
-
-This is a static site and does not require a build command:
-
-1. Import the GitHub repository into Netlify.
-2. Select the production branch (usually `main`).
-3. Leave the build command empty and set the publish directory to `.` (the repository root).
-4. Deploy the site.
-
-**Live site:** `https://your-site-name.netlify.app` *(replace with the deployed site URL)*
+**Live site:** https://leadpredictorcalculator.netlify.app/
 
 ## Author
 
