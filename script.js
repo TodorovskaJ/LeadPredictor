@@ -14,6 +14,7 @@
   const orderValueInput = getElement("average-order-value");
   const leadRateInput = getElement("lead-response-rate");
   const prospectRateInput = getElement("prospect-response-rate");
+  const languageSelect = getElement("language-select");
   const currencySelect = getElement("currency-select");
   const startDateInput = getElement("campaign-start");
   const endDateInput = getElement("campaign-end");
@@ -55,15 +56,112 @@
   }
 
   const currencySymbols = { USD: "$", EUR: "€", GBP: "£" };
-  const countFormatter = new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 });
-  const percentFormatter = new Intl.NumberFormat(undefined, {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
-  });
-  const statPercentFormatter = new Intl.NumberFormat(undefined, {
-    minimumFractionDigits: 1,
-    maximumFractionDigits: 1
-  });
+  const locales = { en: "en-US", bg: "bg-BG" };
+  const translations = {
+    en: {
+      documentTitle: "LeadPredictor Dashboard",
+      campaignSettings: "Campaign settings",
+      home: "LeadPredictor home",
+      preferences: "Preferences",
+      language: "Language",
+      currency: "Currency",
+      campaignDetails: "Campaign details",
+      campaignStart: "Campaign start",
+      campaignEnd: "Campaign end",
+      totalRevenue: "Total revenue",
+      averageOrderValue: "Average order value",
+      campaignMetrics: "Lead campaign metrics",
+      monthlyChart: "Monthly people chart",
+      months: "Months",
+      people: "People",
+      funnelStatistics: "Campaign funnel statistics",
+      prospects: "Prospects",
+      prospectsPercentage: "Prospects percentage",
+      leads: "Leads",
+      leadsPercentage: "Leads percentage",
+      customers: "Customers",
+      customersPercentage: "Customers percentage",
+      engagement: "ENGAGEMENT",
+      responseRatesTitle: "Response rates",
+      selectDatesShort: "Select campaign dates",
+      leadResponseRate: "Lead response rate",
+      prospectResponseRate: "Prospect response rate",
+      unavailable: "Unavailable",
+      selectCampaignDates: "Select campaign dates to show the monthly forecast.",
+      captionMissingTotals: "Estimated counts split available campaign totals evenly across months; remainders go to the earliest months. Some totals are unavailable until inputs are valid.",
+      captionDistribution: (monthCount) =>
+        `Estimated counts split campaign totals evenly across ${monthCount} month${monthCount === 1 ? "" : "s"}; remainders go to the earliest months.`,
+      validation: {
+        revenueRequired: "Total revenue is required and must be a valid number.",
+        revenueNonNegative: "Total revenue cannot be negative.",
+        orderValueRequired: "Average order value is required and must be a valid number.",
+        orderValuePositive: "Average order value must be greater than zero.",
+        leadRateInvalid: "Lead response rate must be greater than 0% and no more than 100%.",
+        prospectRateInvalid: "Prospect response rate must be greater than 0% and no more than 100%.",
+        campaignDatesRequired: "Select both campaign start and end dates.",
+        campaignEndBeforeStart: "Campaign end date must be on or after the start date.",
+        campaignTooLong: "Choose a campaign date range of 120 months or less for the chart.",
+        currencyInvalid: "Choose USD, EUR, or GBP.",
+        customersTooLarge: "The customer estimate is too large to calculate safely.",
+        leadsTooLarge: "The lead estimate is too large to calculate safely.",
+        prospectsTooLarge: "The prospect estimate is too large to calculate safely."
+      }
+    },
+    bg: {
+      documentTitle: "LeadPredictor — Табло",
+      campaignSettings: "Настройки на кампанията",
+      home: "Начална страница на LeadPredictor",
+      preferences: "Предпочитания",
+      language: "Език",
+      currency: "Валута",
+      campaignDetails: "Данни за кампанията",
+      campaignStart: "Начална дата на кампанията",
+      campaignEnd: "Крайна дата на кампанията",
+      totalRevenue: "Общи приходи",
+      averageOrderValue: "Средна стойност на поръчката",
+      campaignMetrics: "Показатели на кампанията",
+      monthlyChart: "Месечна диаграма на фунията",
+      months: "Месеци",
+      people: "Хора",
+      funnelStatistics: "Статистика на фунията",
+      prospects: "Потенциални клиенти",
+      prospectsPercentage: "Процент потенциални клиенти",
+      leads: "Лийдове",
+      leadsPercentage: "Процент лийдове",
+      customers: "Клиенти",
+      customersPercentage: "Процент клиенти",
+      engagement: "ВЗАИМОДЕЙСТВИЕ",
+      responseRatesTitle: "Проценти на отговор",
+      selectDatesShort: "Изберете дати на кампанията",
+      leadResponseRate: "Процент на отговор на лийдове",
+      prospectResponseRate: "Процент на отговор на потенциални клиенти",
+      unavailable: "Няма данни",
+      selectCampaignDates: "Изберете начална и крайна дата на кампанията, за да видите месечната прогноза.",
+      captionMissingTotals: "Прогнозните стойности се разпределят равномерно между месеците; остатъкът се добавя към най-ранните месеци. Някои стойности не са налични, докато входните данни не са валидни.",
+      captionDistribution: (monthCount) =>
+        `Прогнозните стойности се разпределят равномерно между ${monthCount} ${monthCount === 1 ? "месец" : "месеца"}; остатъкът се добавя към най-ранните месеци.`,
+      validation: {
+        revenueRequired: "Общите приходи са задължителни и трябва да бъдат валидно число.",
+        revenueNonNegative: "Общите приходи не могат да бъдат отрицателни.",
+        orderValueRequired: "Средната стойност на поръчката е задължителна и трябва да бъде валидно число.",
+        orderValuePositive: "Средната стойност на поръчката трябва да е по-голяма от нула.",
+        leadRateInvalid: "Процентът на отговор на лийдове трябва да е над 0% и не повече от 100%.",
+        prospectRateInvalid: "Процентът на отговор на потенциални клиенти трябва да е над 0% и не повече от 100%.",
+        campaignDatesRequired: "Изберете начална и крайна дата на кампанията.",
+        campaignEndBeforeStart: "Крайната дата трябва да е след или същата като началната.",
+        campaignTooLong: "Изберете период на кампанията от най-много 120 месеца.",
+        currencyInvalid: "Изберете USD, EUR или GBP.",
+        customersTooLarge: "Прогнозата за клиенти е твърде голяма за безопасно изчисление.",
+        leadsTooLarge: "Прогнозата за лийдове е твърде голяма за безопасно изчисление.",
+        prospectsTooLarge: "Прогнозата за потенциални клиенти е твърде голяма за безопасно изчисление."
+      }
+    }
+  };
+  let currentLanguage = languageSelect.value;
+  let currentCopy = translations[currentLanguage];
+  let countFormatter;
+  let percentFormatter;
+  let statPercentFormatter;
   const monthTooltip = document.createElement("div");
   monthTooltip.className = "monthly-chart-tooltip";
   monthTooltip.setAttribute("role", "tooltip");
@@ -73,15 +171,55 @@
   tooltipDetails.className = "monthly-chart-tooltip-details";
   monthTooltip.append(tooltipHeading, tooltipDetails);
   document.body.append(monthTooltip);
-  const originalLabels = {
-    revenue: revenueLabel.textContent,
-    orderValue: orderValueLabel.textContent
-  };
-
   reportPeriod.setAttribute("role", "status");
   reportPeriod.setAttribute("aria-live", "polite");
   monthRows.removeAttribute("aria-hidden");
   monthRows.setAttribute("role", "list");
+
+  function updateFormatters() {
+    const locale = locales[currentLanguage];
+    countFormatter = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
+    percentFormatter = new Intl.NumberFormat(locale, {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+    statPercentFormatter = new Intl.NumberFormat(locale, {
+      minimumFractionDigits: 1,
+      maximumFractionDigits: 1
+    });
+  }
+
+  function applyStaticTranslations() {
+    document.querySelectorAll("[data-i18n]").forEach((element) => {
+      const key = element.getAttribute("data-i18n");
+      if (typeof currentCopy[key] !== "string") {
+        throw new Error(`Missing ${currentLanguage} translation for "${key}".`);
+      }
+      element.textContent = currentCopy[key];
+    });
+
+    document.querySelectorAll("[data-i18n-aria-label]").forEach((element) => {
+      const key = element.getAttribute("data-i18n-aria-label");
+      if (typeof currentCopy[key] !== "string") {
+        throw new Error(`Missing ${currentLanguage} accessibility translation for "${key}".`);
+      }
+      element.setAttribute("aria-label", currentCopy[key]);
+    });
+  }
+
+  function applyLanguage() {
+    currentLanguage = languageSelect.value;
+    currentCopy = translations[currentLanguage];
+    if (!currentCopy) {
+      throw new Error(`Unsupported language: ${currentLanguage}`);
+    }
+
+    document.documentElement.lang = currentLanguage;
+    document.title = currentCopy.documentTitle;
+    updateFormatters();
+    applyStaticTranslations();
+    refresh();
+  }
 
   function setValidity(input, message) {
     input.setCustomValidity(message);
@@ -92,26 +230,26 @@
     }
   }
 
-  function readAmount(input, label, mustBePositive) {
+  function readAmount(input, amountType, mustBePositive) {
     const value = input.value.trim() === "" ? NaN : input.valueAsNumber;
     let error = "";
 
     if (!Number.isFinite(value)) {
-      error = `${label} is required and must be a valid number.`;
+      error = currentCopy.validation[`${amountType}Required`];
     } else if (value < 0 || (mustBePositive && value === 0)) {
       error = mustBePositive
-        ? `${label} must be greater than zero.`
-        : `${label} cannot be negative.`;
+        ? currentCopy.validation.orderValuePositive
+        : currentCopy.validation.revenueNonNegative;
     }
 
     setValidity(input, error);
     return { value, valid: !error, error };
   }
 
-  function readResponseRate(input, label, output) {
+  function readResponseRate(input, rateType, output) {
     const value = input.valueAsNumber;
     const valid = Number.isFinite(value) && value > 0 && value <= 100;
-    const error = valid ? "" : `${label} must be greater than 0% and no more than 100%.`;
+    const error = valid ? "" : currentCopy.validation[`${rateType}RateInvalid`];
 
     setValidity(input, error);
     output.textContent = Number.isFinite(value)
@@ -132,7 +270,7 @@
         : `${statPercentFormatter.format(validRatio)}%`;
       progress.setAttribute("aria-valuenow", validRatio === null ? "0" : String(validRatio));
       if (validRatio === null) {
-        progress.setAttribute("aria-valuetext", "Unavailable");
+        progress.setAttribute("aria-valuetext", currentCopy.unavailable);
       } else {
         progress.removeAttribute("aria-valuetext");
       }
@@ -148,17 +286,22 @@
     const currency = currencySelect.value;
     const symbol = currencySymbols[currency];
     if (!symbol) {
-      setValidity(currencySelect, "Choose USD, EUR, or GBP.");
+      setValidity(currencySelect, currentCopy.validation.currencyInvalid);
       return false;
     }
 
     setValidity(currencySelect, "");
-    revenueLabel.textContent = `${originalLabels.revenue} (${currency} ${symbol})`;
-    orderValueLabel.textContent = `${originalLabels.orderValue} (${currency} ${symbol})`;
-    revenueInput.placeholder = `${symbol}0.00`;
-    orderValueInput.placeholder = `${symbol}0.00`;
-    revenueInput.title = `Enter the amount in ${currency} (${symbol}).`;
-    orderValueInput.title = `Enter the amount in ${currency} (${symbol}).`;
+    revenueLabel.textContent = `${currentCopy.totalRevenue} (${currency} ${symbol})`;
+    orderValueLabel.textContent = `${currentCopy.averageOrderValue} (${currency} ${symbol})`;
+    const decimalPlaceholder = currentLanguage === "bg" ? "0,00" : "0.00";
+    revenueInput.placeholder = `${symbol}${decimalPlaceholder}`;
+    orderValueInput.placeholder = `${symbol}${decimalPlaceholder}`;
+    revenueInput.title = currentLanguage === "bg"
+      ? `Въведете сумата във валута ${currency} (${symbol}).`
+      : `Enter the amount in ${currency} (${symbol}).`;
+    orderValueInput.title = currentLanguage === "bg"
+      ? `Въведете сумата във валута ${currency} (${symbol}).`
+      : `Enter the amount in ${currency} (${symbol}).`;
     return true;
   }
 
@@ -187,18 +330,18 @@
     if (!startDateInput.value && !endDateInput.value) {
       setValidity(startDateInput, "");
       setValidity(endDateInput, "");
-      return { months: [], error: "", rangeLabel: "Select campaign dates" };
+      return { months: [], error: "", rangeLabel: currentCopy.selectDatesShort };
     }
 
     if (!start || !end) {
-      const message = "Select both campaign start and end dates.";
+      const message = currentCopy.validation.campaignDatesRequired;
       setValidity(startDateInput, start ? "" : message);
       setValidity(endDateInput, end ? "" : message);
       return { months: [], error: message, rangeLabel: message };
     }
 
     if (start > end) {
-      const message = "Campaign end date must be on or after the start date.";
+      const message = currentCopy.validation.campaignEndBeforeStart;
       setValidity(startDateInput, "");
       setValidity(endDateInput, message);
       return { months: [], error: message, rangeLabel: message };
@@ -216,12 +359,12 @@
     }
 
     if (months.length > 120) {
-      const message = "Choose a campaign date range of 120 months or less for the chart.";
+      const message = currentCopy.validation.campaignTooLong;
       setValidity(endDateInput, message);
       return { months: [], error: message, rangeLabel: message };
     }
 
-    const dateFormatter = new Intl.DateTimeFormat(undefined, {
+    const dateFormatter = new Intl.DateTimeFormat(locales[currentLanguage], {
       month: "short",
       year: "numeric"
     });
@@ -231,13 +374,13 @@
 
   function formatMonth(date, includeYear) {
     return new Intl.DateTimeFormat(
-      undefined,
+      locales[currentLanguage],
       includeYear ? { month: "short", year: "2-digit" } : { month: "short" }
     ).format(date);
   }
 
   function formatTooltipMonth(date) {
-    return new Intl.DateTimeFormat(undefined, {
+    return new Intl.DateTimeFormat(locales[currentLanguage], {
       month: "long",
       year: "numeric"
     }).format(date);
@@ -315,9 +458,9 @@
     tooltipDetails.replaceChildren();
 
     [
-      ["Prospects", values.prospects, "prospects"],
-      ["Leads", values.leads, "leads"],
-      ["Customers", values.customers, "customers"]
+      [currentCopy.prospects, values.prospects, "prospects"],
+      [currentCopy.leads, values.leads, "leads"],
+      [currentCopy.customers, values.customers, "customers"]
     ].forEach(([label, value, category]) => {
       const line = document.createElement("span");
       line.className = "monthly-chart-tooltip-line";
@@ -325,7 +468,7 @@
       swatch.className = `monthly-chart-tooltip-swatch monthly-chart-tooltip-swatch--${category}`;
       swatch.setAttribute("aria-hidden", "true");
       const text = document.createElement("span");
-      text.textContent = `${label}: ${value === null ? "Unavailable" : countFormatter.format(value)}`;
+      text.textContent = `${label}: ${value === null ? currentCopy.unavailable : countFormatter.format(value)}`;
       line.append(swatch, text);
       tooltipDetails.append(line);
     });
@@ -345,7 +488,7 @@
     if (months.length === 0) {
       monthRows.style.removeProperty("--month-count");
       renderAxisTicks(120, 20);
-      chartCaption.textContent = rangeError || "Select campaign dates to show the monthly forecast.";
+      chartCaption.textContent = rangeError || currentCopy.selectCampaignDates;
       return;
     }
 
@@ -384,7 +527,7 @@
       };
       track.setAttribute(
         "aria-label",
-        `${formatTooltipMonth(month)} — Prospects: ${values.prospects === null ? "unavailable" : countFormatter.format(values.prospects)}; Leads: ${values.leads === null ? "unavailable" : countFormatter.format(values.leads)}; Customers: ${values.customers === null ? "unavailable" : countFormatter.format(values.customers)}`
+        `${formatTooltipMonth(month)} — ${currentCopy.prospects}: ${values.prospects === null ? currentCopy.unavailable : countFormatter.format(values.prospects)}; ${currentCopy.leads}: ${values.leads === null ? currentCopy.unavailable : countFormatter.format(values.leads)}; ${currentCopy.customers}: ${values.customers === null ? currentCopy.unavailable : countFormatter.format(values.customers)}`
       );
 
       ["prospects", "leads", "customers"].forEach((category) => {
@@ -426,18 +569,18 @@
 
     const hasMissingTotals = Object.values(totals).some((value) => value === null);
     chartCaption.textContent = hasMissingTotals
-      ? "Estimated counts split available campaign totals evenly across months; remainders go to the earliest months. Some totals are unavailable until inputs are valid."
-      : `Estimated counts split campaign totals evenly across ${months.length} month${months.length === 1 ? "" : "s"}; remainders go to the earliest months.`;
+      ? currentCopy.captionMissingTotals
+      : currentCopy.captionDistribution(months.length);
   }
 
   function recalculate() {
     const errors = [];
-    const revenue = readAmount(revenueInput, "Total revenue", false);
-    const orderValue = readAmount(orderValueInput, "Average order value", true);
-    const leadRate = readResponseRate(leadRateInput, "Lead response rate", leadRateOutput);
+    const revenue = readAmount(revenueInput, "revenue", false);
+    const orderValue = readAmount(orderValueInput, "orderValue", true);
+    const leadRate = readResponseRate(leadRateInput, "lead", leadRateOutput);
     const prospectRate = readResponseRate(
       prospectRateInput,
-      "Prospect response rate",
+      "prospect",
       prospectRateOutput
     );
     const campaign = getCampaignMonths();
@@ -457,7 +600,7 @@
       if (Number.isSafeInteger(value)) {
         customers = value;
       } else {
-        const message = "The customer estimate is too large to calculate safely.";
+        const message = currentCopy.validation.customersTooLarge;
         setValidity(orderValueInput, message);
         errors.push(message);
       }
@@ -468,7 +611,7 @@
       if (Number.isSafeInteger(value)) {
         leads = value;
       } else {
-        const message = "The lead estimate is too large to calculate safely.";
+        const message = currentCopy.validation.leadsTooLarge;
         setValidity(leadRateInput, message);
         errors.push(message);
       }
@@ -479,7 +622,7 @@
       if (Number.isSafeInteger(value)) {
         prospects = value;
       } else {
-        const message = "The prospect estimate is too large to calculate safely.";
+        const message = currentCopy.validation.prospectsTooLarge;
         setValidity(prospectRateInput, message);
         errors.push(message);
       }
@@ -491,10 +634,10 @@
     updateStatPercentages(prospects, leads, customers);
 
     const currencyValid = updateCurrencyLabels();
-    if (!currencyValid) errors.push("Choose USD, EUR, or GBP.");
+    if (!currencyValid) errors.push(currentCopy.validation.currencyInvalid);
 
     if (!currencyValid) {
-      reportPeriod.textContent = "Choose USD, EUR, or GBP.";
+      reportPeriod.textContent = currentCopy.validation.currencyInvalid;
     } else if (!revenue.valid && !orderValue.valid) {
       reportPeriod.textContent = "";
     } else if (!revenue.valid) {
@@ -535,6 +678,7 @@
     input.addEventListener("change", recalculate);
   });
 
+  languageSelect.addEventListener("change", applyLanguage);
   currencySelect.addEventListener("change", refresh);
   form.addEventListener("submit", (event) => {
     event.preventDefault();
@@ -544,5 +688,5 @@
     }
   });
 
-  refresh();
+  applyLanguage();
 })();
