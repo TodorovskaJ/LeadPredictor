@@ -17,6 +17,7 @@
   const currencySelect = getElement("currency-select");
   const startDateInput = getElement("campaign-start");
   const endDateInput = getElement("campaign-end");
+  const clearAllButton = getElement("clear-all");
 
   const customersOutput = getElement("customers-result");
   const leadsOutput = getElement("leads-result");
@@ -536,6 +537,16 @@
   });
 
   currencySelect.addEventListener("change", refresh);
+  clearAllButton.addEventListener("click", () => {
+    startDateInput.value = "";
+    endDateInput.value = "";
+    revenueInput.value = "";
+    orderValueInput.value = "";
+    leadRateInput.value = leadRateInput.defaultValue;
+    prospectRateInput.value = prospectRateInput.defaultValue;
+    recalculate();
+  });
+
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     const invalidInput = form.querySelector(":invalid");
