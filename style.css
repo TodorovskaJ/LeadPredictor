@@ -197,9 +197,7 @@ a {
 }
 
 .language-select-wrap:has(option[value="en"]:checked) .language-flag--en,
-.language-select-wrap:has(option[value="es"]:checked) .language-flag--es,
-.language-select-wrap:has(option[value="fr"]:checked) .language-flag--fr,
-.language-select-wrap:has(option[value="de"]:checked) .language-flag--de {
+.language-select-wrap:has(option[value="bg"]:checked) .language-flag--bg {
   display: block;
 }
 

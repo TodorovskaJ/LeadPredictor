@@ -11,8 +11,8 @@
   </head>
   <body>
     <div class="dashboard">
-      <aside class="sidebar" aria-label="Campaign settings">
-        <a class="brand" href="#" aria-label="LeadPredictor home">
+      <aside class="sidebar" aria-label="Campaign settings" data-i18n-aria-label="campaignSettings">
+        <a class="brand" href="#" aria-label="LeadPredictor home" data-i18n-aria-label="home">
           <svg class="brand-mark" viewBox="0 0 42 42" aria-hidden="true" focusable="false">
             <defs>
               <linearGradient id="brand-gradient" x1="0" y1="0" x2="1" y2="1">
@@ -33,9 +33,9 @@
 
         <form class="settings-form">
           <fieldset class="settings-group">
-            <legend>Preferences</legend>
+            <legend data-i18n="preferences">Preferences</legend>
             <div class="field">
-              <label for="language-select">Language</label>
+              <label for="language-select" data-i18n="language">Language</label>
               <div class="language-select-wrap">
                 <span class="language-flags" aria-hidden="true">
                   <svg class="language-flag language-flag--en" viewBox="0 0 60 40">
@@ -50,34 +50,20 @@
                       <path d="M30 0v40M0 20h60" stroke="#c8102e" stroke-width="8"></path>
                     </g>
                   </svg>
-                  <svg class="language-flag language-flag--es" viewBox="0 0 60 40">
-                    <rect width="60" height="10" fill="#aa151b"></rect>
-                    <rect y="10" width="60" height="20" fill="#f1bf00"></rect>
-                    <rect y="30" width="60" height="10" fill="#aa151b"></rect>
-                    <path d="M19 14h5v12h-5z" fill="#aa151b"></path>
-                    <path d="M18 14h7v3h-7zM18 24h7v2h-7z" fill="#f1bf00"></path>
-                  </svg>
-                  <svg class="language-flag language-flag--fr" viewBox="0 0 60 40">
-                    <rect width="20" height="40" fill="#002395"></rect>
-                    <rect x="20" width="20" height="40" fill="#fff"></rect>
-                    <rect x="40" width="20" height="40" fill="#ed2939"></rect>
-                  </svg>
-                  <svg class="language-flag language-flag--de" viewBox="0 0 60 40">
-                    <rect width="60" height="13.34" fill="#111"></rect>
-                    <rect y="13.33" width="60" height="13.34" fill="#d00"></rect>
-                    <rect y="26.66" width="60" height="13.34" fill="#ffce00"></rect>
+                  <svg class="language-flag language-flag--bg" viewBox="0 0 60 40">
+                    <rect width="60" height="13.34" fill="#fff"></rect>
+                    <rect y="13.33" width="60" height="13.34" fill="#00966e"></rect>
+                    <rect y="26.66" width="60" height="13.34" fill="#d62612"></rect>
                   </svg>
                 </span>
                 <select class="language-select" id="language-select" name="language">
                   <option value="en" selected>English</option>
-                  <option value="es">Español</option>
-                  <option value="fr">Français</option>
-                  <option value="de">Deutsch</option>
+                  <option value="bg">Bulgarian</option>
                 </select>
               </div>
             </div>
             <div class="field">
-              <label for="currency-select">Currency</label>
+              <label for="currency-select" data-i18n="currency">Currency</label>
               <select id="currency-select" name="currency">
                 <option value="USD" selected>USD ($)</option>
                 <option value="EUR">EUR (€)</option>
@@ -87,21 +73,21 @@
           </fieldset>
 
           <fieldset class="settings-group">
-            <legend>Campaign details</legend>
+            <legend data-i18n="campaignDetails">Campaign details</legend>
             <div class="field">
-              <label for="campaign-start">Campaign start</label>
+              <label for="campaign-start" data-i18n="campaignStart">Campaign start</label>
               <input id="campaign-start" name="campaignStart" type="date">
             </div>
             <div class="field">
-              <label for="campaign-end">Campaign end</label>
+              <label for="campaign-end" data-i18n="campaignEnd">Campaign end</label>
               <input id="campaign-end" name="campaignEnd" type="date">
             </div>
             <div class="field">
-              <label for="total-revenue">Total revenue</label>
+              <label for="total-revenue" data-i18n="totalRevenue">Total revenue</label>
               <input id="total-revenue" name="totalRevenue" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00">
             </div>
             <div class="field">
-              <label for="average-order-value">Average order value</label>
+              <label for="average-order-value" data-i18n="averageOrderValue">Average order value</label>
               <input id="average-order-value" name="averageOrderValue" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00">
             </div>
           </fieldset>
@@ -114,12 +100,12 @@
           <p class="report-period" id="report-period" hidden></p>
         </header>
 
-        <section class="dashboard-content" aria-label="Lead campaign metrics">
-          <section class="chart-section" aria-label="Monthly people chart">
+        <section class="dashboard-content" aria-label="Lead campaign metrics" data-i18n-aria-label="campaignMetrics">
+          <section class="chart-section" aria-label="Monthly people chart" data-i18n-aria-label="monthlyChart">
             <figure class="monthly-chart">
               <div class="chart-scroll">
                 <div class="chart-plot">
-                  <span class="axis-y-label" aria-hidden="true">Months</span>
+                  <span class="axis-y-label" aria-hidden="true" data-i18n="months">Months</span>
                   <div class="month-rows" aria-hidden="true">
                     <div class="month-row"><span class="month-name">Jan</span><span class="month-track"></span></div>
                     <div class="month-row"><span class="month-name">Feb</span><span class="month-track"></span></div>
@@ -131,14 +117,14 @@
                   <div class="chart-ticks" aria-hidden="true">
                     <span>0</span><span>20</span><span>40</span><span>60</span><span>80</span><span>100</span><span>120</span>
                   </div>
-                  <span class="axis-x-label" aria-hidden="true">People</span>
+                  <span class="axis-x-label" aria-hidden="true" data-i18n="people">People</span>
                 </div>
               </div>
               <figcaption class="visually-hidden" id="chart-description">Estimated monthly counts evenly distribute campaign totals across campaign months.</figcaption>
             </figure>
           </section>
 
-          <section class="funnel-section" aria-label="Campaign funnel statistics">
+          <section class="funnel-section" aria-label="Campaign funnel statistics" data-i18n-aria-label="funnelStatistics">
             <div class="stats-grid">
               <article class="stat-card">
                 <p class="stat-label">
@@ -148,11 +134,11 @@
                       <path d="M2 10h20"></path>
                     </svg>
                   </span>
-                  <span>Prospects</span>
+                  <span data-i18n="prospects">Prospects</span>
                   <output class="stat-percentage" id="prospects-percentage" for="prospects-result">—</output>
                 </p>
                 <output class="stat-value" id="prospects-result" for="total-revenue average-order-value">—</output>
-                <div class="stat-progress stat-progress--prospects" id="prospects-progress" role="progressbar" aria-label="Prospects percentage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <div class="stat-progress stat-progress--prospects" id="prospects-progress" role="progressbar" aria-label="Prospects percentage" data-i18n-aria-label="prospectsPercentage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
                   <span class="stat-progress-fill"></span>
                 </div>
               </article>
@@ -166,11 +152,11 @@
                       <path d="M22 11h-6"></path>
                     </svg>
                   </span>
-                  <span>Leads</span>
+                  <span data-i18n="leads">Leads</span>
                   <output class="stat-percentage" id="leads-percentage" for="leads-result prospects-result">—</output>
                 </p>
                 <output class="stat-value" id="leads-result" for="total-revenue average-order-value">—</output>
-                <div class="stat-progress stat-progress--leads" id="leads-progress" role="progressbar" aria-label="Leads percentage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <div class="stat-progress stat-progress--leads" id="leads-progress" role="progressbar" aria-label="Leads percentage" data-i18n-aria-label="leadsPercentage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
                   <span class="stat-progress-fill"></span>
                 </div>
               </article>
@@ -185,11 +171,11 @@
                       <path d="M19 4h2v2a5 5 0 0 1-5 5"></path>
                     </svg>
                   </span>
-                  <span>Customers</span>
+                  <span data-i18n="customers">Customers</span>
                   <output class="stat-percentage" id="customers-percentage" for="customers-result prospects-result">—</output>
                 </p>
                 <output class="stat-value" id="customers-result" for="total-revenue average-order-value">—</output>
-                <div class="stat-progress stat-progress--customers" id="customers-progress" role="progressbar" aria-label="Customers percentage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <div class="stat-progress stat-progress--customers" id="customers-progress" role="progressbar" aria-label="Customers percentage" data-i18n-aria-label="customersPercentage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
                   <span class="stat-progress-fill"></span>
                 </div>
               </article>
@@ -199,20 +185,20 @@
           <section class="response-section" aria-labelledby="response-heading">
             <div class="section-heading">
               <div>
-                <p class="eyebrow">ENGAGEMENT</p>
-                <h2 id="response-heading">Response rates</h2>
+                <p class="eyebrow" data-i18n="engagement">ENGAGEMENT</p>
+                <h2 id="response-heading" data-i18n="responseRatesTitle">Response rates</h2>
               </div>
             </div>
             <div class="response-controls">
               <div class="field slider-field">
-                <label for="lead-response-rate">Lead response rate</label>
+                <label for="lead-response-rate" data-i18n="leadResponseRate">Lead response rate</label>
                 <div class="slider-control">
                   <input id="lead-response-rate" name="leadResponseRate" type="range" min="0" max="100" step="0.01" value="50">
                   <output id="lead-response-result" for="lead-response-rate">50.00%</output>
                 </div>
               </div>
               <div class="field slider-field">
-                <label for="prospect-response-rate">Prospect response rate</label>
+                <label for="prospect-response-rate" data-i18n="prospectResponseRate">Prospect response rate</label>
                 <div class="slider-control">
                   <input id="prospect-response-rate" name="prospectResponseRate" type="range" min="0" max="100" step="0.01" value="50">
                   <output id="prospect-response-result" for="prospect-response-rate">50.00%</output>
